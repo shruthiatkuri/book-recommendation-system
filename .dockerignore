@@ -1,0 +1,54 @@
+
+# Python cache
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Virtual environments
+venv/
+.venv/
+env/
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+
+# Testing and coverage
+.pytest_cache/
+.coverage
+htmlcov/
+tests/
+test_retrieval.py
+
+# LangSmith evaluation scripts and dataset creation
+add_dataset_examples.py
+create_conversation_dataset.py
+create_dataset.py
+evaluate_conversation.py
+evaluate_rag.py
+
+# Logs
+*.log
+
+# IDE and editor files
+.vscode/
+.idea/
+
+# Git
+.git/
+.gitignore
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Redis persistence
+dump.rdb
+
+# Project documentation
+README.md
+README_sam.md
+
+# Source data and corpus
+corpus/

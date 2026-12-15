@@ -1,0 +1,35 @@
+venv/
+.env
+.venv/
+env/
+.env.*
+!.env.example
+
+corpus/
+corpus_documents/
+
+__pycache__/
+*.py[cod]
+*.pyo
+.pytest_cache/
+
+add_dataset_examples.py
+create_conversation_dataset.py
+create_dataset.py
+test_retrieval.py
+
+# Additional Python-generated files
+*.egg-info/
+dist/
+build/
+
+# IDE
+.vscode/
+.idea/
+
+# Environment and test artifacts
+.coverage
+htmlcov/
+
+README.md
+README_sam.md
