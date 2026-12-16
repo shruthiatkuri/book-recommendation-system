@@ -31,5 +31,3 @@ build/
 .coverage
 htmlcov/
 
-README.md
-README_sam.md
