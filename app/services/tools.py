@@ -1,39 +1,23 @@
 import os
 import psycopg 
 from dotenv import load_dotenv
-from langsmith import traceable
+from langchain_core.tools import tool
 
 load_dotenv()
 
 conn= psycopg.connect(os.environ["DATABASE_URL"])
-
-@traceable
+@tool("get_book_reviews")
 def get_book_reviews(book_title: str):
-    """
-    Retrieve all user reviews associated with a specific book title.
+    """Retrieve reader reviews for a specific book.
 
-    Queries the reviews, books, and users tables by joining them
-    using their respective foreign keys. Performs a case-insensitive
-    comparison of the book title and retrieves the review along with
-    the book title and reviewer's full name.
-
-    If no reviews are found, returns a message indicating that
-    the specified book has no available reviews.
+    Use this tool only when the user asks about reader opinions,
+    feedback, experiences, or reviews of a book.
 
     Args:
-        book_title (str): Title of the book whose reviews are
-            being retrieved.
-
-    Returns:
-        list[dict] | dict: If reviews exist, returns a list of
-            dictionaries containing:
-                - title (str): Book title.
-                - username (str): Full name of the reviewer.
-                - review (str): Review written by the user.
-
-            If no reviews exist, returns a dictionary containing
-            a message indicating that no reviews were found.
+        book_title: Exact title of the book.
     """
+    #print("get_book_reviews ARGUMENT:", book_title, flush=True)
+
 
     with conn.cursor() as cur:
         cur.execute("""
@@ -61,29 +45,18 @@ def get_book_reviews(book_title: str):
             for row in results
         ]
 
-
-@traceable
+@tool("get_book_favorite_count")
 def get_book_favorite_count(book_title:str):
-    """
-    Retrieve the number of users who have marked a specific book
-    as a favorite.
+    """Retrieve the number of users who have marked a specific
+    book as their favorite.
 
-    Queries the myshelf and books tables by joining them using
-    their book IDs. Performs a case-insensitive comparison of the
-    book title and counts the number of shelf records where
-    is_favorite is TRUE.
+    Use this tool only when the user asks about a book's
+    favorite count or popularity based on user favorites.
 
     Args:
-        book_title (str): Title of the book whose favorite count
-            is being retrieved.
-
-    Returns:
-        dict: A dictionary containing:
-            - title (str): Title of the requested book.
-            - favorite_count (int): Number of users who have
-              marked the book as a favorite.
+        book_title: Exact title of the book.
     """
-
+    #print("get_book_favorite_count ARGUMENT:", book_title, flush=True)
     with conn.cursor() as cur:
         cur.execute("""
             SELECT COUNT(*)

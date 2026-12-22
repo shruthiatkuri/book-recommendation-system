@@ -1,14 +1,14 @@
 import json
 from app.redis_client import redis_client
 
-def save_message(user_id: int, session_id: str, role: str, content:str):
+def save_message(user_id: int, session_id: str, role: str, content:str, sources=None):
     """
     Store a conversation message in Redis and maintain the most
     recent 10 messages for a user's session.
 
     Generates a Redis key using the user ID and session ID, creates
-    a message dictionary containing the role and content, and appends
-    the serialized message to a Redis list.
+    a message dictionary containing the role, content, and source
+    metadata, and appends the serialized message to a Redis list.
 
     Uses Redis list trimming to retain only the latest 10 messages
     and sets the conversation history to expire after 24 hours.
@@ -18,13 +18,16 @@ def save_message(user_id: int, session_id: str, role: str, content:str):
         session_id (str): Unique identifier for the conversation session.
         role (str): Role of the message sender, such as "user" or "assistant".
         content (str): Text content of the conversation message.
+        sources (list, optional): Retrieved book sources associated
+            with the message. Defaults to an empty list.
     """
 
     key = f"conversation:{user_id}:{session_id}"
 
     message= {
         "role": role,
-        "content": content
+        "content": content,
+        "sources": sources or []
     }
 
     redis_client.rpush(key, json.dumps(message))

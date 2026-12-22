@@ -13,6 +13,7 @@ def get_db()->Generator[Session, None, None]:
     Yields:
         Session: An SQLAlchemy database session for executing queries.
     """
+    
     db= SessionLocal()
     try:
         yield db

@@ -1,3 +1,15 @@
+"""
+This file contains a manual implementation of the RAG pipeline for learning
+and understanding its internal workflow. Agent tool selection and answer generation
+functions were implemented and tested manually to understand each component 
+and how they work together.
+
+The final RAG application uses a LangChain-based pipeline, implemented in
+langchain_agent_service.py, for document retrieval and answer generation. The manual
+implementations in this file were used for learning, experimentation, and
+testing rather than as part of the final application's execution flow.
+"""
+
 from app.services.tools import get_book_reviews, get_book_favorite_count
 from app.services.rag_service import generate_answer
 from langsmith import traceable

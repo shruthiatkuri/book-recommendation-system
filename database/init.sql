@@ -47,11 +47,16 @@ CREATE EXTENSION IF NOT EXISTS vector;
 CREATE TABLE documents (
 	id serial PRIMARY KEY,
 	book_id integer NOT NULL REFERENCES books(id),
+	chunk_index integer NOT NULL,
 	description text NOT NULL,
 	embedding VECTOR(1536) NOT NULL,
 	created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
-	unique(book_id)
+	unique(book_id, chunk_index)
 );
+
+ALTER TABLE documents
+ALTER COLUMN embedding DROP NOT NULL;
+
 
 --HNSW index using cosine distance
 CREATE INDEX documents_embedding_hnsw

@@ -8,28 +8,23 @@ load_dotenv(override=True)
 
 client= OpenAI()
 
-@traceable
+
 def rewrite_contextual_query(query: str, history: list):
     """
     Rewrite the user's latest question into a standalone question
-    using the available conversation history.
+    using the conversation history.
 
-    Sends the conversation history and latest user question to the
-    OpenAI language model to resolve contextual references such as
-    pronouns and incomplete follow-up questions.
-
-    Preserves the user's original intent without introducing
-    additional information. If the latest question is already
-    clear and standalone, returns it unchanged.
+    Resolves references to previously recommended books, including
+    references to multiple books and books identified by position.
 
     Args:
-        query (str): User's latest question or follow-up message.
-        history (list): Previous conversation messages used to
-            understand the context of the latest question.
+        query (str): The user's latest question.
+        history (list): Previous conversation messages containing
+            user questions and assistant responses.
 
     Returns:
-        str: A standalone question with contextual references
-            resolved using the conversation history.
+        str: The rewritten standalone question. If the question is
+        already clear, returns it unchanged.
     """
 
     response= client.chat.completions.create(
@@ -40,20 +35,38 @@ def rewrite_contextual_query(query: str, history: list):
                 "content": """
                 You are a conversational query rewriting assistant.
 
-                Your task is to rewrite the user's latest question
-                into a standalone question using the conversation history.
+                Your task is to rewrite the user's latest question into a
+                standalone question using the conversation history.
 
-                Rules:
-                1. Use conversation history to understand references.
-                2. Resolve words such as it, this, that, those, them,
-                   and the first one using previous messages.
-                3. Preserve the user's original intent.
-                4. Do not invent information or assume missing context.
-                5. Do not answer the question.
-                6. If the question is already clear and standalone,
-                   return it unchanged.
-                7. Return only the rewritten question.
-                """ 
+                CONTEXT RESOLUTION:
+
+                1. Use the previous assistant message as the primary context
+                for understanding the latest user question.
+
+                2. When the user refers to a previously recommended book using
+                expressions such as "that book", "those books", "it",
+                "them", or "the first one", identify the exact book title
+                from the previous assistant message.
+
+                3. Replace these references with the actual book title or
+                titles mentioned in the previous assistant message.
+
+                4. If the previous assistant message contains multiple
+                recommended books, preserve the user's intended reference
+                to those books. Do not arbitrarily select one.
+
+                5. If the previous assistant message does not contain enough
+                information to resolve a reference, do not invent details.
+
+                GENERAL RULES:
+
+                1. Preserve the user's original intent.
+                2. Do not answer the user's question.
+                3. Do not add new topics or constraints.
+                4. If the latest question is already clear and standalone,
+                return it unchanged.
+                5. Return only the rewritten question.
+                """
             },
             {
                 "role": "user",

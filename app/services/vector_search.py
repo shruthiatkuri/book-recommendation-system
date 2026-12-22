@@ -1,3 +1,14 @@
+"""
+This file contains a manual implementation of vector seacrh RAG pipeline for learning
+and understanding its internal workflow.Retrieval function was implemented and tested manually to understand each component 
+and how they work together.
+
+The final RAG application uses a LangChain-based pipeline, implemented in
+langchain_rag_service.py, for document retrieval and answer generation. The manual
+implementations in this file were used for learning, experimentation, and
+testing rather than as part of the final application's execution flow.
+"""
+
 import os
 import psycopg
 from openai import OpenAI
@@ -65,13 +76,22 @@ def search_books(query:str, limit:int= 5):
 
     with conn.cursor() as cur:
         cur.execute("""
-            SELECT b.id, b.title, b.author, d.description, d.embedding <=> %s::vector AS distance
-            FROM documents d
-            JOIN books b ON b.id = d.book_id
-            ORDER BY d.embedding <=> %s::vector
+            WITH ranked_chunks AS (
+                SELECT b.id, b.title, b.author, d.description, d.embedding <=> %s::vector AS distance,
+                    ROW_NUMBER() OVER (
+                        PARTITION BY b.id
+                        ORDER BY d.embedding <=> %s::vector
+                    ) AS chunk_rank
+                FROM documents d
+                JOIN books b ON b.id = d.book_id
+            )
+            SELECT id, title, author, description, distance
+            FROM ranked_chunks
+            WHERE chunk_rank = 1
+            ORDER BY distance
             LIMIT %s;""",
             (query_embedding, query_embedding, limit)
-        )
+            )
         result= cur.fetchall()
         #print("RETRIEVAL COMPLETED", flush=True)
         #print("NUMBER OF RESULTS:", len(result), flush=True)
@@ -80,7 +100,6 @@ def search_books(query:str, limit:int= 5):
     return result
 
 
-@traceable
 def retrieve_books(query: str, limit: int= 5):
     """
     Retrieve relevant books and prepare their information as context

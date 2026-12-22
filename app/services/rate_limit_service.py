@@ -26,7 +26,7 @@ def check_request_limit(user_id: int):
     daily_key= f"rate_limit:user:{user_id}:daily"
 
     minute_count= redis_client.incr(minute_key)
-    #print("USER:", user_id)
+    
     #print("MINUTE COUNT:", minute_count, flush=True)
     
     if minute_count == 1:

@@ -20,7 +20,7 @@ def test_recommend_books_cache_hit(user_client):
         patch(f"{MODULE}.rewrite_contextual_query", return_value="recommend books"),
         patch(f"{MODULE}.get_cache", return_value=cached_result),
         patch(f"{MODULE}.save_message"),
-        patch(f"{MODULE}.run_agent") as mock_agent,
+        patch(f"{MODULE}.run_langchain_agent") as mock_agent,
         patch(f"{MODULE}.check_request_limit")
     ):
 
@@ -52,7 +52,7 @@ def test_recommend_books_cache_miss(user_client):
         patch(f"{MODULE}.get_conversation", return_value=[]),
         patch(f"{MODULE}.rewrite_contextual_query", return_value="recommend books"),
         patch(f"{MODULE}.get_cache", return_value=None),
-        patch(f"{MODULE}.run_agent", return_value=iter(agent_events)),
+        patch(f"{MODULE}.run_langchain_agent", return_value=iter(agent_events)),
         patch(f"{MODULE}.save_cache") as mock_save_cache,
         patch(f"{MODULE}.save_message"),
         patch(f"{MODULE}.check_request_limit")

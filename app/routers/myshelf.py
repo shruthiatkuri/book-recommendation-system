@@ -7,6 +7,7 @@ from app.models import Myshelf, User
 
 router=APIRouter()
 
+
 @router.get("/myshelf", response_model= list[MyshelfOut], description= "Retrieve the authenticated user's personal book collection.")
 def get_myshelflist(book_id: int| None=Query(None, description="Filter your shelf by a specific book ID."),
                     status: str | None= Query(None, description="Filter your books by reading status, for example: read or currently_reading."),

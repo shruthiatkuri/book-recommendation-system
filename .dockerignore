@@ -52,3 +52,14 @@ README_sam.md
 
 # Source data and corpus
 corpus/
+
+audit.py
+check_book_alignment.py
+check_title_alignment.py
+evaluation_dataset_test_v2.json
+evaluation_dataset_test.json
+evaluation_dataset_v2.json
+evaluation_dataset.json
+generate_evaluation_dataset.py
+sem.py
+upload_evaluation_dataset.py

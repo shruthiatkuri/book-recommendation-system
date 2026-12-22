@@ -17,6 +17,16 @@ add_dataset_examples.py
 create_conversation_dataset.py
 create_dataset.py
 test_retrieval.py
+audit.py
+check_book_alignment.py
+check_title_alignment.py
+evaluation_dataset_test_v2.json
+evaluation_dataset_test.json
+evaluation_dataset_v2.json
+evaluation_dataset.json
+generate_evaluation_dataset.py
+sem.py
+upload_evaluation_dataset.py
 
 # Additional Python-generated files
 *.egg-info/

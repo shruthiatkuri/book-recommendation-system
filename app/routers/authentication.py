@@ -85,6 +85,7 @@ def login(form: OAuth2PasswordRequestForm = Depends(),
         "token_type": "bearer"
     }
 
+
 @router.get("/me")
 def read_me(current_user: User= Depends(get_current_user)):
 

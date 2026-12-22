@@ -1,45 +1,63 @@
 import os
-import pandas as pd
-
 from openai import OpenAI
 from dotenv import load_dotenv
 from sqlalchemy import create_engine, text
+from langchain_text_splitters import RecursiveCharacterTextSplitter
 
 
 load_dotenv(override=True)
-client= OpenAI()
+client = OpenAI()
 
-engine= create_engine(
-    os.environ["DATABASE_URL"].replace("postgresql://", "postgresql+psycopg2://")
+engine = create_engine(
+    os.environ["DATABASE_URL"].replace(
+        "postgresql://", "postgresql+psycopg2://"
+    )
 )
 
-def ingest_documents(book_id:int, description:str):
-    """
-    Generate an embedding for a book description and store it in the
-    PostgreSQL documents table.
+text_splitter = RecursiveCharacterTextSplitter.from_tiktoken_encoder(
+    encoding_name="cl100k_base",
+    chunk_size=500,
+    chunk_overlap=60
+)
 
-    Verifies that the book exists in the books table, generates an
-    embedding using OpenAI's text-embedding-3-small model, and inserts
-    the description and embedding into the documents table. If an
-    embedding already exists for the book, updates the existing record.
+
+def ingest_documents(book_id: int, description: str):
+    """
+    Generate embeddings for a book description and store them
+    in the PostgreSQL documents table.
+
+    Validates that the description is not empty and that the book ID
+    exists in the books table. Splits the description into chunks,
+    generates embeddings using OpenAI's text-embedding-3-small model,
+    and stores each chunk with its corresponding embedding.
+
+    Deletes previously stored chunks for the book before inserting
+    the new chunks to prevent outdated descriptions from remaining.
 
     Args:
-        book_id (int): Unique ID of the book whose description is
-            being embedded.
-        description (str): Text description of the book used to
-            generate the embedding.
+        book_id (int): ID of the book whose description is being ingested.
+        description (str): Book description to split and convert into embeddings.
 
     Returns:
-        dict: A dictionary containing a success message with the
-            corresponding book ID.
+        dict: Contains:
+            - message (str): Ingestion status message.
+            - processed_chunks (int): Number of description chunks inserted.
 
     Raises:
-        ValueError: If the specified book ID does not exist in the
-            books table.
+        ValueError: If the description is empty or the book ID does not
+            exist in the books table.
     """
+
+    description = description.strip()
+
+    if not description:
+        raise ValueError("Book description cannot be empty")
+
+    chunks = text_splitter.split_text(description)
 
     with engine.begin() as connection:
 
+       
         result = connection.execute(
             text("SELECT id FROM books WHERE id = :book_id"),
             {"book_id": book_id}
@@ -47,31 +65,47 @@ def ingest_documents(book_id:int, description:str):
 
         if result.fetchone() is None:
             raise ValueError(f"Book with id {book_id} not found")
-    
-    
-        response= client.embeddings.create(
-            model= "text-embedding-3-small",
-            input= description
+
+        
+        connection.execute(
+            text("DELETE FROM documents WHERE book_id = :book_id"),
+            {"book_id": book_id}
         )
 
-        embedding= response.data[0].embedding    
+        
+        for chunk_index, chunk in enumerate(chunks):
 
-        connection.execute(text(
-            """INSERT INTO documents (book_id, description, embedding)
-            VALUES (:book_id, :description, :embedding)
-            ON CONFLICT (book_id)
-            DO UPDATE SET
-            description= EXCLUDED.description,
-            embedding= EXCLUDED.embedding"""),
+            response = client.embeddings.create(
+                model="text-embedding-3-small",
+                input=chunk
+            )
 
-            {
-                "book_id": book_id,
-                "description": description,
-                "embedding": str(embedding)
-            }
-        )
-                
-    
+            embedding = response.data[0].embedding
+
+            connection.execute(
+                text("""
+                    INSERT INTO documents (
+                        book_id,
+                        chunk_index,
+                        description,
+                        embedding
+                    )
+                    VALUES (
+                        :book_id,
+                        :chunk_index,
+                        :description,
+                        :embedding
+                    )
+                """),
+                {
+                    "book_id": book_id,
+                    "chunk_index": chunk_index,
+                    "description": chunk,
+                    "embedding": str(embedding)
+                }
+            )
+
     return {
-        "message": f"Embeddings for book_id {book_id} stored successfully"
+        "message": f"Embeddings for book_id {book_id} stored successfully",
+        "processed_chunks": len(chunks)
     }

@@ -57,7 +57,7 @@ def save_cache(query: str, user_id: int, result: dict):
         ex=18000
     )
 
-@traceable
+
 def get_cache(query: str, user_id: int):
     """
     Retrieve a cached response for a user's query from Redis.

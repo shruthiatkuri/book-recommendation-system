@@ -1,3 +1,15 @@
+"""
+This file contains a manual implementation of the RAG pipeline for learning
+and understanding its internal workflow. Answer generation
+function was implemented and tested manually to understand each component 
+and how they work together.
+
+The final RAG application uses a LangChain-based pipeline, implemented in
+langchain_rag_service.py, for document retrieval and answer generation. The manual
+implementations in this file were used for learning, experimentation, and
+testing rather than as part of the final application's execution flow.
+"""
+
 import json
 from dotenv import load_dotenv
 from openai import OpenAI
@@ -63,7 +75,6 @@ def extract_streaming_answer(raw_json: str):
         return None
 
 
-@traceable 
 def generate_answer(query:str):
     """
     Generate a book recommendation answer using retrieval-augmented
@@ -101,6 +112,9 @@ def generate_answer(query:str):
     """
 
     rewritten_query= rewrite_query(query)
+
+    print("Original query:", query)
+    print("Rewritten query:", rewritten_query)
    
     context, sources= retrieve_books(rewritten_query)
 
@@ -200,7 +214,7 @@ def generate_answer(query:str):
         "data": recommended_sources
     }
 
-@traceable
+
 def rewrite_query(query:str):
     """
     Rewrite a user's query into a clear and grammatically correct
@@ -263,6 +277,5 @@ def rewrite_query(query:str):
 
 
     
-        
-    
+
     
