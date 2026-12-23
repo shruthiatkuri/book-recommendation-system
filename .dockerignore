@@ -63,3 +63,5 @@ evaluation_dataset.json
 generate_evaluation_dataset.py
 sem.py
 upload_evaluation_dataset.py
+books_documents.dump
+full_database.dump

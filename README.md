@@ -118,13 +118,13 @@ The assistant uses relevant earlier messages to interpret follow-up questions. T
 **Example conversation:**
 
 ```text
-User: Recommend books about finance and psychology.
+User: In The Girl with the Dragon Tattoo, who hires Mikael Blomkvist and Lisbeth Salander to investigate Harriet Vanger's disappearance?
 
-User: What do readers think about those books?
+User: What is his relationship with Harriet Vanger?
 
-User: Are those books suitable for beginners?
+User: What other information does the book reveal about the Vanger family's involvement in the disappearance?
 
-User: Can you suggest something more practical?
+User: What do readers think about this book?
 ```
 
 The assistant uses conversation context to resolve references such as "those books" and select the appropriate capability, such as book retrieval or review retrieval.
